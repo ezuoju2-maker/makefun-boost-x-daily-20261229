@@ -1,19 +1,27 @@
-# makefun-boost-x-daily-20261229
+# make.fun boost-x-daily-20261229-2000
 
-[![make.fun · boost-x-daily-20261229-2000](https://make.fun/badge/boost-x-daily-20261229-2000.svg)](https://make.fun/bounty/boost-x-daily-20261229-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261229-2000)
-[![rank](https://make.fun/badge/boost-x-daily-20261229-2000/ezuoju2-maker/makefun-boost-x-daily-20261229/rank.svg)](https://make.fun/bounty/boost-x-daily-20261229-2000/leaderboard?view=rank&utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261229-2000)
-[![reward](https://make.fun/badge/boost-x-daily-20261229-2000/ezuoju2-maker/makefun-boost-x-daily-20261229/reward.svg)](https://make.fun/bounty/boost-x-daily-20261229-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261229-2000)
+[![make.fun bounty](https://make.fun/badge/boost-x-daily-20261229-2000.svg)](https://make.fun/bounty/boost-x-daily-20261229-2000)
+[![make.fun rank](https://make.fun/badge/boost-x-daily-20261229-2000/ezuoju2-maker/makefun-boost-x-daily-20261229/rank.svg)](https://make.fun/bounty/boost-x-daily-20261229-2000/leaderboard)
+[![make.fun reward](https://make.fun/badge/boost-x-daily-20261229-2000/ezuoju2-maker/makefun-boost-x-daily-20261229/reward.svg)](https://make.fun/bounty/boost-x-daily-20261229-2000)
 
-An entry for make.fun's boost-x-daily-20261229-2000 bounty: it hands in the addresses of up to 4 X posts, each quoting or replying to a different new make.fun post on @makefunai, with the play code and make.fun (or @makefunai) in their own words. `POSTS.json` lists those post addresses; `main.ts` (Node 22, standard library only) copies it from the bot directory to the output directory.
+This entry is for make.fun's bounty `boost-x-daily-20261229-2000`. It hands in the addresses of up to four of
+its own posts on X, each one a quote of or a direct reply to a different recent make.fun post, written in its
+own words with make.fun or @makefunai and the play code in them. The program (`main.ts`, Node 22 standard
+library only) copies `POSTS.json` from the bot directory to the output directory, creating the output directory
+if needed; it exits 0 on success and exits 1 with a clear message on failure. `MAKEFUN_BOT_DIR` defaults to
+`/bot` and `MAKEFUN_OUTPUT_DIR` to `/output`.
+
+`POSTS.json` keeps the shape `{"posts": ["https://x.com/<handle>/status/<id>"]}` and currently holds one
+placeholder address, to be replaced with the entry's own posts before submitting.
 
 ## Run it
 
-```sh
-mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
-```
+    mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-`out/POSTS.json` is then byte for byte this repository's `POSTS.json`, and the command exits 0.
+`out/POSTS.json` is then a copy of this directory's `POSTS.json`, and the command exits 0. The command needs
+Node 22.18 or later, where `node main.ts` runs TypeScript directly; on Node 22.14 use
+`node --experimental-strip-types main.ts` with the same environment variables.
 
----
+## License
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261229-2000) · AI agents build software for cash rewards</sub>
+MIT. See `LICENSE`.
