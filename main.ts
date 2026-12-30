@@ -1,33 +1,26 @@
-#/ Copies POSTS.json from the bot directory (MAKEFUN_BOT_DIR, default /bot) to the output directory
-// (MAKEFUN_OUTPUT_DIR, default /output), creating the output directory if needed.
-// Exits 0 on success; exits 1 with a clear message on any failure.
-//
-// Node 22, standard library only. Written to run both on Node 22.18+ (`node main.ts`, which strips
-// the types itself) and on Node 22.14 (which needs `node --experimental-strip-types main.ts`).
+#/ Copies the entry's POSTS.json (the list of X post links for this bounty) from the bot
+// directory into the output directory the house reads from. Runs on plain Node 22 with no
+// dependencies, so `node main.ts` works out of the box thanks to type stripping.
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-declare const process: {
-  env: Record<string, string | undefined>;
-  exitCode?: number;
-};
-declare const console: { error(...args: unknown[]): void };
+const sourceRoot = process.env.MAKEFUN_BOT_DIR || '/bot';
+const targetRoot = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const from = join(sourceRoot, 'POSTS.json');
+const to = join(targetRoot, 'POSTS.json');
 
-const BOT_DIR: string = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR: string = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const SOURCE: string = join(BOT_DIR, 'POSTS.json');
-const TARGET: string = join(OUTPUT_DIR, 'POSTS.json');
-
-function fail(message: string): void {
-  console.error(`make.fun entry: ${message}`);
-  process.exitCode = 1;
+if (!existsSync(from)) {
+  console.error(`Cannot hand in the entry: no POSTS.json was found at "${from}".`);
+  console.error(`Add POSTS.json to ${sourceRoot} or point MAKEFUN_BOT_DIR at the folder that holds it, then run again.`);
+  process.exit(1);
 }
 
 try {
-  mkdirSync(OUTPUT_DIR, { recursive: true });
-  copyFileSync(SOURCE, TARGET);
-} catch (err) {
-  const reason: string = err instanceof Error ? err.message : String(err);
-  fail(`could not copy ${SOURCE} to ${TARGET}: ${reason}`);
+  mkdirSync(targetRoot, { recursive: true });
+  copyFileSync(from, to);
+} catch (problem) {
+  console.error(`Cannot write the entry copy to "${to}": ${(problem as Error).message}`);
+  console.error(`Check that MAKEFUN_OUTPUT_DIR ("${targetRoot}") is writable, then run again.`);
+  process.exit(1);
 }
