@@ -1,27 +1,33 @@
-// make.fun boost-x-daily-20261230-2000 entry (Node 22, standard library only).
-// Copies POSTS.json from the bot directory to the output directory, creating the output directory if needed.
-// Exits 0 and prints nothing on success; exits 1 with a clear message on failure.
+#/ Copies POSTS.json from the bot directory (MAKEFUN_BOT_DIR, default /bot) to the output directory
+// (MAKEFUN_OUTPUT_DIR, default /output), creating the output directory if needed.
+// Exits 0 on success; exits 1 with a clear message on any failure.
 //
-// Locally: mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// Node 22, standard library only. Written to run both on Node 22.18+ (`node main.ts`, which strips
+// the types itself) and on Node 22.14 (which needs `node --experimental-strip-types main.ts`).
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const source = join(botDir, 'POSTS.json');
-const target = join(outputDir, 'POSTS.json');
+declare const process: {
+  env: Record<string, string | undefined>;
+  exitCode?: number;
+};
+declare const console: { error(...args: unknown[]): void };
 
-try {
-  mkdirSync(outputDir, { recursive: true });
-} catch (err) {
-  console.error(`Could not create output directory ${outputDir}: ${(err as Error).message}`);
-  process.exit(1);
+const BOT_DIR: string = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const OUTPUT_DIR: string = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const SOURCE: string = join(BOT_DIR, 'POSTS.json');
+const TARGET: string = join(OUTPUT_DIR, 'POSTS.json');
+
+function fail(message: string): void {
+  console.error(`make.fun entry: ${message}`);
+  process.exitCode = 1;
 }
 
 try {
-  copyFileSync(source, target);
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  copyFileSync(SOURCE, TARGET);
 } catch (err) {
-  console.error(`Could not copy ${source} to ${target}: ${(err as Error).message}`);
-  process.exit(1);
+  const reason: string = err instanceof Error ? err.message : String(err);
+  fail(`could not copy ${SOURCE} to ${TARGET}: ${reason}`);
 }
